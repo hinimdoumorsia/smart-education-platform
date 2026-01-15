@@ -1,0 +1,275 @@
+
+
+# ✅ 1. Le protocole HTTP — Comment il fonctionne (Essentiel pour Servlets)
+
+HTTP est un **protocole de communication** entre un **client** (navigateur) et un **serveur Web** (Tomcat, Wildfly/JBoss, Nginx…).
+
+### ✅ 1.1. HTTP : Mode de fonctionnement
+
+* Le client envoie une **requête HTTP**.
+* Le serveur traite la requête (dans ton cas via des **Servlets Java**).
+* Le serveur renvoie une **réponse HTTP** (HTML, JSON, image, etc.).
+
+Chaque requête est **indépendante** (HTTP est *stateless*) → on verra comment créer une session plus tard.
+
+---
+
+# ✅ 2. Structure d’une requête HTTP
+
+Une requête contient :
+
+### ✅ 2.1. La ligne de requête
+
+```
+GET /produits?id=5 HTTP/1.1
+```
+
+ou
+
+```
+POST /login HTTP/1.1
+```
+
+### ✅ 2.2. Les **headers** (informations obligatoires ou optionnelles)
+
+Exemples importants :
+
+* **Host:** [www.monsite.com](http://www.monsite.com) → obligatoire
+* **Accept:** text/html, application/json → ce que le client peut accepter
+* **Content-Type:** application/x-www-form-urlencoded ou JSON → type des données envoyées
+* **Cookie:** JSESSIONID=xyz → identifiant de session
+* **User-Agent:** Chrome, Firefox…
+
+### ✅ 2.3. Le **corps** (body)
+
+Uniquement pour POST / PUT
+
+```
+montant=50000&duree=12&taux=3.4
+```
+
+---
+
+# ✅ 3. Types de requêtes HTTP
+
+Les principales :
+
+| Méthode               | Utilisation           | Exemple                |
+| --------------------- | --------------------- | ---------------------- |
+| **GET**               | Récupérer des données | afficher un formulaire |
+| **POST**              | Envoyer des données   | soumission formulaire  |
+| **PUT**               | Modifier              |                        |
+| **DELETE**            | Supprimer             |                        |
+| **HEAD**, **OPTIONS** | Techniques            |                        |
+
+Dans un Servlet :
+
+* `doGet()` gère GET
+* `doPost()` gère POST
+
+---
+
+# ✅ 4. Codes de statut HTTP (à connaître)
+
+* **1xx** : Informations
+* **2xx** : Succès
+
+  * 200 OK
+  * 201 Created
+* **3xx** : Redirections
+
+  * 302 Redirect
+* **4xx** : Erreur client
+
+  * 400 mauvais paramètres
+  * 404 page introuvable
+* **5xx** : Erreur serveur
+
+  * 500 Erreur interne (souvent erreur Java)
+
+---
+
+# ✅ 5. Cookies & Sessions 🧠
+
+HTTP est **stateless**, donc pas d’historique.
+Pour gérer un utilisateur (login, panier, simulation…), on utilise :
+
+### ✅ Cookie → stocké côté CLIENT
+
+* Fichier dans le navigateur
+* Contient souvent `JSESSIONID` envoyé par le serveur
+
+### ✅ Session → stockée côté SERVEUR
+
+* Associée à JSESSIONID
+* Permet de garder des données entre les requêtes :
+
+```
+session.setAttribute("nom", "Khalil")
+```
+
+Relation :
+
+* Le client envoie un cookie `JSESSIONID=abc`
+* Le serveur retrouve sa session → persistance entre requêtes
+
+---
+
+# ✅ 6. Architecture MVC — Très importante en Java Web
+
+Tu l’as déjà bien résumé, on clarifie :
+
+### ✅ M : **Model**
+
+Logique métier, calculs, classes Java (Ton TP : calcul mensualité).
+
+### ✅ V : **View**
+
+La page HTML/JSP affichée au client.
+
+### ✅ C : **Controller**
+
+Ta **Servlet** :
+
+* reçoit la requête
+* récupère les paramètres
+* appelle le **model**
+* transmet les résultats à la **view**
+
+### 📊 Schéma clair
+
+```
+HTML Form → Controller Servlet → Model (calcul)
+                              ↓
+                         View (JSP)
+← ← ←   Réponse HTML au navigateur
+```
+
+---
+
+# ✅ 7. Servlet : C’est quoi ?
+
+Une **classe Java** exécutée par Tomcat/Wildfly, qui traite les requêtes HTTP.
+
+### Méthodes essentielles :
+
+* `init()` → exécutée 1 seule fois au démarrage
+* `doGet()` → requêtes GET
+* `doPost()` → requêtes POST
+* `destroy()` → avant arrêt du serveur
+
+### Exemple simple :
+
+```java
+@WebServlet(name="CalculServlet", urlPatterns="/calcul")
+public class CalculServlet extends HttpServlet {
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        
+        String montant = request.getParameter("montant");
+        String duree = request.getParameter("duree");
+        String taux = request.getParameter("taux");
+
+        // Model
+        double m = Double.parseDouble(montant);
+        double d = Double.parseDouble(duree);
+        double t = Double.parseDouble(taux);
+
+        double mensualite = (m * t/100) / (1 - Math.pow(1 + t/100, -d));
+
+        request.setAttribute("mensualite", mensualite);
+
+        request.getRequestDispatcher("resultat.jsp").forward(request, response);
+    }
+}
+```
+
+---
+
+# ✅ 8. Déploiement d’un servlet (2 méthodes)
+
+### ✅ 1) **Annotation** (moderne, recommandé)
+
+Au-dessus de la classe :
+
+```java
+@WebServlet(name="CalculServlet", urlPatterns={"/calcul"})
+```
+
+### ✅ 2) web.xml (ancien style)
+
+Dans `WEB-INF/web.xml` :
+
+```xml
+<servlet>
+    <servlet-name>CalculServlet</servlet-name>
+    <servlet-class>com.app.CalculServlet</servlet-class>
+</servlet>
+<servlet-mapping>
+    <servlet-name>CalculServlet</servlet-name>
+    <url-pattern>/calcul</url-pattern>
+</servlet-mapping>
+```
+
+---
+
+# ✅ 9. Ton TP : Simulateur de Crédit — Explication claire
+
+### ✅ Le formulaire HTML
+
+L’utilisateur saisit :
+
+* montant
+* durée
+* taux
+
+```
+<form action="calcul" method="post">
+   <input name="montant"/>
+   <input name="duree"/>
+   <input name="taux"/>
+   <button>Calculer</button>
+</form>
+```
+
+### ✅ Envoi → HTTP POST vers /calcul
+
+→ La servlet `CalculServlet` récupère les paramètres
+→ Elle envoie ces valeurs au **Model** qui calcule la mensualité
+→ Elle met la mensualité dans `request.setAttribute()`
+→ Elle redirige vers une **vue JSP**
+
+### ✅ Vue JSP (`resultat.jsp`)
+
+```
+Mensualité = ${mensualite}
+```
+
+---
+
+# ✅ 10. Tomcat vs JBoss/WildFly
+
+| Serveur           | Description                                                       |
+| ----------------- | ----------------------------------------------------------------- |
+| **Tomcat**        | Simple, rapide, idéal pour apprendre Servlets, JSP                |
+| **JBoss/WildFly** | Version avancée : EJB, CDI, JPA intégré, clustering, gros projets |
+
+Pour ton TP : **Tomcat est parfait.**
+
+---
+
+# ✅ 11. Fil conducteur final : Toute la chaîne
+
+Voici tout le processus résumé d’une manière utile :
+
+1. **L’utilisateur remplit le formulaire HTML**
+2. → **Envoie POST HTTP** vers `/calcul`
+3. → **La servlet lit les valeurs**
+4. → **Elle délègue le calcul à une classe Model**
+5. → **Elle stocke le résultat dans la requête**
+6. → **Elle transfère vers la vue JSP**
+7. → **JSP affiche la mensualité**
+8. → **Réponse HTTP 200** envoyée au navigateur
+
+
