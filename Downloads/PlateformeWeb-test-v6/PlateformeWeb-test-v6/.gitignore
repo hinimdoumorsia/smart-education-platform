@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+db.sqlite3
+
+# Environnements virtuels
+venv/
+*.env
+
+# Autres
+*.log
+modelisation_db/
+projet.zip
+projet-test-v1.zip
+maj/
