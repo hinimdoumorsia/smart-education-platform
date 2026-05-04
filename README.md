@@ -310,7 +310,7 @@ Si la version n'est pas la bonne :
 - Installez une JDK compatible.
 - Configurez `JAVA_HOME` (Panneau Système → Paramètres avancés → Variables d'environnement) et ajoutez `%JAVA_HOME%\bin` au `PATH`.
 
-2) Installer MariaDB (local) — SQL à exécuter
+2) Installer MariaDB (local) (SQL à exécuter)
 --------------------------------------------
 Option A (installation locale MariaDB / MySQL) :
 - Téléchargez et installez MariaDB ou MySQL (le driver MariaDB fonctionne aussi pour MySQL).
@@ -440,7 +440,7 @@ Observations :
 - Dépendances DB : `pom.xml` inclut PostgreSQL driver. Supprimez tout driver de base de données non utilisé (MySQL/MariaDB) si vous voulez réduire le risque de confusion.
 - Password encoding : la doc du projet indique que PasswordEncoder existe mais que les mots de passe ne sont peut-être pas encodés avant stockage. Vérifiez la couche Service (`UserService`) pour vous assurer que `passwordEncoder.encode()` est appelé lors de la création d'un utilisateur.
 
-7) Exécution sur un autre ordinateur — checklist des modifications à faire
+7) Exécution sur un autre ordinateur (checklist des modifications à faire)
 ---------------------------------------------------------------------------
 Si vous souhaitez exécuter le projet sur une autre machine, vérifiez et adaptez :
 - Java : installez la même version du JDK (ou adaptez `pom.xml`). Configurez `JAVA_HOME`.
